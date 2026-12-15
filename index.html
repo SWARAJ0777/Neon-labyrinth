@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#05070f" />
+  <meta name="description" content="Neon Labyrinth — a futuristic maze escape adventure with procedural mazes, traps, power-ups and daily challenges." />
+  <title>Neon Labyrinth — Maze Escape Adventure</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23090f1f'/%3E%3Cpath d='M8 8h16v5H13v4h7v4h-7v3h11' fill='none' stroke='%234ff0ff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="src/css/base.css" />
+  <link rel="stylesheet" href="src/css/menu.css" />
+  <link rel="stylesheet" href="src/css/game.css" />
+</head>
+<body>
+  <!-- Icon library -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 24 24">
+      <path d="M4 3h16v6h-9v4h6v4h-6v4h9"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5v9M9.5 10.2c0-1 1-1.7 2.5-1.7s2.5.6 2.5 1.7c0 1.2-1 1.6-2.5 2s-2.5.9-2.5 2c0 1.1 1 1.8 2.5 1.8s2.5-.7 2.5-1.7"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8.5" cy="8.5" r="4"/><path d="m11.4 11.4 7.4 7.4M15 15l-2 2M17.5 17.5l-2 2"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.4 5.6a5 5 0 0 0-7.1 0L12 6.9l-1.3-1.3a5 5 0 0 0-7.1 7.1L12 21l8.4-8.3a5 5 0 0 0 0-7.1z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10M12 14v2.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.3l3.2 2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.2 2.8 7.6 7 9.5 4.2-1.9 7-5.3 7-9.5V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 5 13.5h5.5L10 22l8-11.5h-5.5z"/></symbol>
+    <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 17 7M12 3.5V6"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14" stroke-width="3"/></symbol>
+    <symbol id="i-hint" viewBox="0 0 24 24"><path d="M9.5 18h5M10 21h4"/><path d="M8.2 14.6A6.5 6.5 0 1 1 15.8 14.6c-.9.7-1.3 1.5-1.3 2.4h-5c0-.9-.4-1.7-1.3-2.4z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.1a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.6 1z"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v4a4 4 0 0 1-8 0z"/><path d="M8 5H4v2a3 3 0 0 0 3 3h1M16 5h4v2a3 3 0 0 1-3 3h-1M12 12v5M8 21h8M9 17h6v4"/></symbol>
+    <symbol id="i-sound-on" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12"/></symbol>
+    <symbol id="i-sound-off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="m17 9 5 6M22 9l-5 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-7 9 7"/><path d="M5 10v10h14V10M9 20v-6h6v6"/></symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2.3 7.2M4 4v6h6"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.8 2.8M16.2 16.2 19 19M19 5l-2.8 2.8M7.8 16.2 5 19"/></symbol>
+    <symbol id="i-skull" viewBox="0 0 24 24"><path d="M5 11a7 7 0 0 1 14 0v3.5l-2 2V20H7v-3.5l-2-2z"/><circle cx="9" cy="11" r="1.2" fill="currentColor"/><circle cx="15" cy="11" r="1.2" fill="currentColor"/><path d="M10 16v1M14 16v1"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A3.5 3.5 0 0 1 7.5 2H20v17H7.5A3.5 3.5 0 0 0 4 22.5z"/><path d="M4 19a3.5 3.5 0 0 1 3.5-3.5H20"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8M6.5 6.5a8 8 0 1 0 11 0"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4.2 0 7-2.7 7-6.5 0-3.2-2.1-5.4-3.6-7.2C14.1 6.7 13 4.8 13 2c-2.6 1.4-4.1 3.6-4.1 6.1 0 1.1.3 2 .8 2.8-1.4-.3-2.4-1.3-3-2.6C5.3 10.3 5 12.5 5 14.5 5 19 7.8 22 12 22z"/><path d="M12 22c-1.7 0-3-1.4-3-3.1 0-1.6 1.1-2.7 2-3.7.6-.7 1-1.4 1-2.4 1.8 1.1 3 3.1 3 5.2 0 2.2-1.3 4-3 4z"/></symbol>
+    <symbol id="i-ghost" viewBox="0 0 24 24"><path d="M4.5 20V10a7.5 7.5 0 0 1 15 0v10l-2.5-2-2.5 2-2.5-2L9.5 20 7 18z"/><circle cx="9.5" cy="10" r="1.1" fill="currentColor"/><circle cx="14.5" cy="10" r="1.1" fill="currentColor"/><path d="M10 13.5c.6.7 1.2 1 2 1s1.4-.3 2-1"/></symbol>
+    <symbol id="i-shop" viewBox="0 0 24 24"><path d="M4 9h16l-1.2 11H5.2z"/><path d="M8 9V7a4 4 0 0 1 8 0v2M9 13h6M12 12v6"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v8h14v-8"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 .5l2-2a4 4 0 0 0-6-5.5l-1 1"/><path d="M14 10a4 4 0 0 0-6-.5l-2 2a4 4 0 0 0 6 5.5l1-1"/></symbol>
+    <symbol id="i-gamepad" viewBox="0 0 24 24"><path d="M7 8h10a5 5 0 0 1 4.5 7.2l-1.2 2.6a2.4 2.4 0 0 1-4.1.5L14.5 16h-5l-1.7 2.3a2.4 2.4 0 0 1-4.1-.5l-1.2-2.6A5 5 0 0 1 7 8z"/><path d="M8 11v4M6 13h4"/><circle cx="16.5" cy="12" r=".9" fill="currentColor"/><circle cx="18.5" cy="14" r=".9" fill="currentColor"/></symbol>
+  </svg>
+
+  <div id="app">
+    <div class="ambient" aria-hidden="true">
+      <div class="ambient-orb ambient-orb--a"></div>
+      <div class="ambient-orb ambient-orb--b"></div>
+      <div class="ambient-orb ambient-orb--c"></div>
+      <div class="ambient-grid"></div>
+      <div class="ambient-scan"></div>
+    </div>
+
+    <main id="screens">
+      <!-- ============ MAIN MENU ============ -->
+      <section id="screen-menu" class="screen screen--menu is-active" aria-label="Main menu">
+        <header class="menu-top">
+          <div class="brand">
+            <span class="brand-mark"><svg class="icon"><use href="#i-logo"/></svg></span>
+            <span class="brand-text">NEON<span>LABYRINTH</span></span>
+          </div>
+          <div class="top-actions">
+            <button class="icon-btn" data-action="open-shop" aria-label="Cosmetics shop" title="Cosmetics shop">
+              <svg class="icon"><use href="#i-shop"/></svg>
+            </button>
+            <button class="icon-btn" data-action="open-achievements" aria-label="Achievements" title="Achievements">
+              <svg class="icon"><use href="#i-trophy"/></svg>
+            </button>
+            <button class="icon-btn" data-action="open-settings" aria-label="Settings" title="Settings">
+              <svg class="icon"><use href="#i-settings"/></svg>
+            </button>
+            <button class="icon-btn" data-action="toggle-audio" id="audio-toggle" aria-label="Toggle sound" title="Toggle sound">
+              <svg class="icon"><use href="#i-sound-on"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="menu-hero">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="status-dot"></span> MAZE ESCAPE ADVENTURE</p>
+            <h1 class="hero-title">NEON<br /><span class="gradient-text">LABYRINTH</span></h1>
+            <p class="hero-sub">Outrun the grid. Collect the keys. Find the exit before the system locks you in.</p>
+
+            <div class="difficulty-picker">
+              <span class="picker-label">Select difficulty</span>
+              <div class="segmented" id="difficulty-select" role="group" aria-label="Difficulty">
+                <button type="button" data-difficulty="easy">Easy</button>
+                <button type="button" data-difficulty="normal" class="is-active">Normal</button>
+                <button type="button" data-difficulty="hard">Hard</button>
+                <button type="button" data-difficulty="expert">Expert</button>
+              </div>
+              <p class="difficulty-desc" id="difficulty-desc"></p>
+            </div>
+
+            <div class="menu-actions">
+              <button class="btn btn--primary btn--hero" data-action="play" id="play-btn">
+                <span class="btn-icon"><svg class="icon"><use href="#i-play"/></svg></span>
+                <span class="btn-copy">
+                  <strong id="play-label">Play</strong>
+                  <small id="play-sub">Start your escape</small>
+                </span>
+                <svg class="icon btn-arrow"><use href="#i-arrow-right"/></svg>
+              </button>
+              <button class="btn btn--ghost" data-action="open-levels">
+                <svg class="icon"><use href="#i-grid"/></svg>
+                <span>Level Select</span>
+              </button>
+              <button class="btn btn--ghost btn--icon-only" data-action="open-help" aria-label="How to play" title="How to play">
+                <svg class="icon"><use href="#i-book"/></svg>
+              </button>
+            </div>
+
+            <button class="daily-card" data-action="daily" id="daily-card">
+              <span class="daily-icon"><svg class="icon"><use href="#i-calendar"/></svg></span>
+              <span class="daily-copy">
+                <span class="daily-eyebrow">DAILY CHALLENGE</span>
+                <strong id="daily-date">Today&rsquo;s maze</strong>
+                <small id="daily-status">A fresh reproducible maze — one attempt to master</small>
+              </span>
+              <span class="daily-right">
+                <span class="daily-badge" id="daily-badge">NEW</span>
+                <svg class="icon"><use href="#i-arrow-right"/></svg>
+              </span>
+            </button>
+          </div>
+
+          <div class="hero-visual" aria-hidden="true">
+            <div class="holo-frame">
+              <div class="holo-grid"></div>
+              <div class="holo-maze" id="holo-maze"></div>
+              <div class="holo-scan"></div>
+              <div class="holo-corners"><i></i><i></i><i></i><i></i></div>
+              <div class="holo-label">SECTOR&nbsp;00 <span>//</span> STANDBY</div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="menu-footer">
+          <div class="stat-strip">
+            <div class="stat-chip"><span class="stat-icon gold"><svg class="icon"><use href="#i-trophy"/></svg></span><span><small>BEST SCORE</small><strong id="menu-best">0</strong></span></div>
+            <div class="stat-chip"><span class="stat-icon cyan"><svg class="icon"><use href="#i-target"/></svg></span><span><small>ESCAPES</small><strong id="menu-cleared">0</strong></span></div>
+            <div class="stat-chip"><span class="stat-icon violet"><svg class="icon"><use href="#i-star"/></svg></span><span><small>STARS</small><strong id="menu-stars">0</strong></span></div>
+            <div class="stat-chip"><span class="stat-icon gold"><svg class="icon"><use href="#i-coin"/></svg></span><span><small>COINS</small><strong id="menu-coins">0</strong></span></div>
+            <div class="stat-chip"><span class="stat-icon violet"><svg class="icon"><use href="#i-shop"/></svg></span><span><small>CREDITS</small><strong id="menu-credits">0</strong></span></div>
+          </div>
+          <p class="menu-meta">KEYBOARD + TOUCH + GAMEPAD <span>&bull;</span> PROGRESS SAVED LOCALLY <span>&bull;</span> V2.0</p>
+        </footer>
+      </section>
+
+      <!-- ============ LEVEL SELECT ============ -->
+      <section id="screen-levels" class="screen screen--levels" aria-label="Level select" hidden>
+        <header class="page-top">
+          <button class="icon-btn" data-action="back-menu" aria-label="Back to menu">
+            <svg class="icon"><use href="#i-chevron-left"/></svg>
+          </button>
+          <div class="page-title">
+            <p class="eyebrow">SELECT SECTOR</p>
+            <h2>Level Select</h2>
+          </div>
+          <div class="page-summary" id="level-summary"></div>
+        </header>
+
+        <div class="level-toolbar">
+          <div class="segmented segmented--sm" id="level-difficulty" role="group" aria-label="Level difficulty">
+            <button type="button" data-difficulty="easy">Easy</button>
+            <button type="button" data-difficulty="normal" class="is-active">Normal</button>
+            <button type="button" data-difficulty="hard">Hard</button>
+            <button type="button" data-difficulty="expert">Expert</button>
+          </div>
+          <p class="page-hint">Complete a sector to unlock the next. Replay any unlocked sector to chase a higher score.</p>
+        </div>
+
+        <div class="level-grid" id="level-grid"></div>
+
+        <div class="page-footer">
+          <button class="btn btn--ghost" data-action="open-help"><svg class="icon"><use href="#i-book"/></svg><span>How to play</span></button>
+          <button class="btn btn--ghost" data-action="open-settings"><svg class="icon"><use href="#i-settings"/></svg><span>Settings</span></button>
+        </div>
+      </section>
+
+      <!-- ============ GAME ============ -->
+      <section id="screen-game" class="screen screen--game" aria-label="Maze game" hidden>
+        <header class="hud">
+          <div class="hud-left">
+            <div class="hud-level">
+              <span class="hud-level-num" id="hud-level-num">01</span>
+              <span class="hud-level-copy">
+                <strong id="hud-level-name">First Contact</strong>
+                <span id="hud-difficulty">NORMAL</span>
+              </span>
+            </div>
+            <div class="hud-objective" id="hud-objective">
+              <svg class="icon"><use href="#i-target"/></svg>
+              <span id="hud-objective-text">Collect every coin</span>
+            </div>
+          </div>
+
+          <div class="hud-center">
+            <div class="timer" id="timer">
+              <svg class="icon"><use href="#i-clock"/></svg>
+              <span class="timer-value" id="timer-value">02:00</span>
+              <span class="timer-bar"><i id="timer-fill"></i></span>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <div class="hud-stat" title="Coins collected">
+              <svg class="icon gold"><use href="#i-coin"/></svg>
+              <span id="hud-coins">0/0</span>
+            </div>
+            <div class="hud-stat" title="Keys collected">
+              <svg class="icon cyan"><use href="#i-key"/></svg>
+              <span id="hud-keys">0/0</span>
+            </div>
+            <div class="hud-stat hud-stat--score" title="Score">
+              <span id="hud-score">0</span>
+            </div>
+            <div class="hearts" id="hud-health" aria-label="Health"></div>
+            <button class="icon-btn hud-btn" data-action="hint" id="hint-btn" title="Reveal path (H)" aria-label="Use hint">
+              <svg class="icon"><use href="#i-hint"/></svg>
+              <span class="hud-badge" id="hud-hints">2</span>
+            </button>
+            <button class="icon-btn hud-btn" data-action="pause" title="Pause (P / Esc)" aria-label="Pause game">
+              <svg class="icon"><use href="#i-pause"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="status-bar">
+          <div class="effect-bar" id="effect-bar" aria-live="polite"></div>
+          <div class="combo-meter" id="combo-meter" aria-hidden="true">
+            <span class="combo-value" id="combo-value">0x</span>
+            <span class="combo-track"><i id="combo-fill"></i></span>
+            <span class="combo-mult" id="combo-mult">x1.0</span>
+          </div>
+          <div class="ghost-chip" id="ghost-chip" hidden>
+            <svg class="icon"><use href="#i-ghost"/></svg>
+            <span id="ghost-delta">GHOST</span>
+          </div>
+        </div>
+
+        <div class="canvas-shell" id="canvas-shell">
+          <canvas id="game-canvas" aria-label="Maze board. Use arrow keys or WASD to move."></canvas>
+          <div class="level-intro" id="level-intro" aria-hidden="true">
+            <span id="intro-index">SECTOR 01</span>
+            <strong id="intro-name">First Contact</strong>
+            <small id="intro-difficulty">NORMAL</small>
+          </div>
+          <div class="game-flash" id="game-flash" aria-hidden="true"></div>
+          <div class="game-toast" id="game-toast" role="status" aria-live="polite"></div>
+          <div class="low-time-warning" id="low-time" aria-hidden="true">
+            <svg class="icon"><use href="#i-clock"/></svg>
+            <span>TIME CRITICAL</span>
+          </div>
+        </div>
+
+        <div class="mobile-controls" id="mobile-controls" hidden>
+          <div class="dpad" aria-label="Directional movement controls">
+            <button type="button" class="dpad-btn dpad-btn--up" data-dir="up" aria-label="Move up"><svg class="icon"><use href="#i-arrow-up"/></svg></button>
+            <button type="button" class="dpad-btn dpad-btn--left" data-dir="left" aria-label="Move left"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
+            <span class="dpad-core"></span>
+            <button type="button" class="dpad-btn dpad-btn--right" data-dir="right" aria-label="Move right"><svg class="icon"><use href="#i-arrow-right"/></svg></button>
+            <button type="button" class="dpad-btn dpad-btn--down" data-dir="down" aria-label="Move down"><svg class="icon"><use href="#i-arrow-down"/></svg></button>
+          </div>
+          <div class="touch-actions">
+            <button type="button" class="touch-btn" data-action="hint"><svg class="icon"><use href="#i-hint"/></svg><span>HINT</span></button>
+            <button type="button" class="touch-btn" data-action="pause"><svg class="icon"><use href="#i-pause"/></svg><span>PAUSE</span></button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ============ MODALS ============ -->
+    <div class="modal-layer" id="modal-layer">
+      <!-- Pause -->
+      <div class="modal" id="modal-pause" hidden>
+        <div class="modal-backdrop" data-close="pause"></div>
+        <div class="modal-card modal-card--compact" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+          <button class="modal-x" data-action="resume" aria-label="Close pause menu"><svg class="icon"><use href="#i-close"/></svg></button>
+          <p class="eyebrow"><span class="status-dot"></span> SYSTEM PAUSED</p>
+          <h2 id="pause-title">Paused</h2>
+          <p class="modal-sub">The grid is holding its breath.</p>
+          <div class="pause-stats" id="pause-stats"></div>
+          <div class="modal-actions modal-actions--stack">
+            <button class="btn btn--primary" data-action="resume"><svg class="icon"><use href="#i-play"/></svg><span>Resume Run</span></button>
+            <button class="btn btn--ghost" data-action="restart"><svg class="icon"><use href="#i-restart"/></svg><span>Restart Sector</span></button>
+            <button class="btn btn--ghost" data-action="open-settings"><svg class="icon"><use href="#i-settings"/></svg><span>Settings</span></button>
+            <button class="btn btn--danger-ghost" data-action="quit-level"><svg class="icon"><use href="#i-home"/></svg><span>Abandon &amp; Exit</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div class="modal" id="modal-settings" hidden>
+        <div class="modal-backdrop" data-close="settings"></div>
+        <div class="modal-card modal-card--wide" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+          <button class="modal-x" data-action="close-settings" aria-label="Close settings"><svg class="icon"><use href="#i-close"/></svg></button>
+          <p class="eyebrow">TUNE THE SYSTEM</p>
+          <h2 id="settings-title">Settings</h2>
+          <div class="settings-grid">
+            <div class="settings-group">
+              <h3><svg class="icon"><use href="#i-sound-on"/></svg> Audio</h3>
+              <label class="toggle-row">
+                <span><strong>Music</strong><small>Ambient synth soundtrack</small></span>
+                <span class="switch"><input type="checkbox" id="set-music" /><i></i></span>
+              </label>
+              <label class="toggle-row">
+                <span><strong>Sound effects</strong><small>Coins, traps, doors &amp; UI</small></span>
+                <span class="switch"><input type="checkbox" id="set-sfx" /><i></i></span>
+              </label>
+              <label class="range-row">
+                <span><strong>Master volume</strong><output id="out-master">60%</output></span>
+                <input type="range" id="set-master" min="0" max="100" step="1" />
+              </label>
+              <label class="range-row">
+                <span><strong>Music volume</strong><output id="out-music">45%</output></span>
+                <input type="range" id="set-musicvol" min="0" max="100" step="1" />
+              </label>
+            </div>
+
+            <div class="settings-group">
+              <h3><svg class="icon"><use href="#i-grid"/></svg> Gameplay</h3>
+              <label class="range-row range-row--select">
+                <span><strong>Touch controls</strong><small>On-screen directional pad</small></span>
+                <select id="set-touch">
+                  <option value="auto">Auto</option>
+                  <option value="always">Always</option>
+                  <option value="off">Off</option>
+                </select>
+              </label>
+              <label class="toggle-row">
+                <span><strong>Reduced motion</strong><small>Less movement and fewer particles</small></span>
+                <span class="switch"><input type="checkbox" id="set-motion" /><i></i></span>
+              </label>
+              <label class="toggle-row">
+                <span><strong>Motion trail</strong><small>Glowing trail behind the player</small></span>
+                <span class="switch"><input type="checkbox" id="set-trail" /><i></i></span>
+              </label>
+              <label class="toggle-row">
+                <span><strong>Ghost replay</strong><small>Race your fastest run on daily mazes</small></span>
+                <span class="switch"><input type="checkbox" id="set-ghost" /><i></i></span>
+              </label>
+              <label class="toggle-row">
+                <span><strong>Colorblind hazards</strong><small>Amber beams and extra hazard patterns</small></span>
+                <span class="switch"><input type="checkbox" id="set-colorblind" /><i></i></span>
+              </label>
+              <label class="toggle-row">
+                <span><strong>Gamepad</strong><small>D-pad, stick and Start button</small></span>
+                <span class="switch"><input type="checkbox" id="set-gamepad" /><i></i></span>
+              </label>
+              <div class="settings-note"><svg class="icon"><use href="#i-power"/></svg> Settings save automatically to this device.</div>
+            </div>
+          </div>
+          <div class="modal-actions modal-actions--between">
+            <button class="btn btn--danger-ghost btn--sm" data-action="reset-progress"><svg class="icon"><use href="#i-restart"/></svg><span>Reset all progress</span></button>
+            <button class="btn btn--primary btn--sm" data-action="close-settings"><span>Done</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- How to play -->
+      <div class="modal" id="modal-help" hidden>
+        <div class="modal-backdrop" data-close="help"></div>
+        <div class="modal-card modal-card--wide" role="dialog" aria-modal="true" aria-labelledby="help-title">
+          <button class="modal-x" data-action="close-help" aria-label="Close instructions"><svg class="icon"><use href="#i-close"/></svg></button>
+          <p class="eyebrow">FIELD MANUAL</p>
+          <h2 id="help-title">How to Escape</h2>
+          <div class="help-grid">
+            <section class="help-panel">
+              <h3>Controls</h3>
+              <div class="key-row"><span class="keycaps"><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd></span><span>Move through the maze</span></div>
+              <div class="key-row"><span class="keycaps"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Alternative movement keys</span></div>
+              <div class="key-row"><span class="keycaps"><kbd>H</kbd></span><span>Use a path hint</span></div>
+              <div class="key-row"><span class="keycaps"><kbd>P</kbd></span><span>Pause / resume</span></div>
+              <div class="key-row"><span class="keycaps"><kbd>M</kbd></span><span>Mute audio</span></div>
+              <div class="key-row"><span class="keycaps"><kbd>PAD</kbd></span><span>D-pad / stick to move · Start to pause · Y for a hint</span></div>
+              <p class="help-note">On touch devices, use the on-screen pad or swipe across the maze.</p>
+            </section>
+            <section class="help-panel">
+              <h3>Objectives</h3>
+              <ul class="help-list">
+                <li><span class="help-ico cyan"><svg class="icon"><use href="#i-key"/></svg></span><span><strong>Collect every key.</strong> Keys unlock the exit and any sealed vault doors. They are permanent passes — never consumed.</span></li>
+                <li><span class="help-ico gold"><svg class="icon"><use href="#i-coin"/></svg></span><span><strong>Grab coins</strong> for score and star ratings. Vaults hide bonus coin caches.</span></li>
+                <li><span class="help-ico violet"><svg class="icon"><use href="#i-target"/></svg></span><span><strong>Reach the portal exit</strong> before the clock hits zero. The exit stays sealed until all keys are found.</span></li>
+                <li><span class="help-ico cyan"><svg class="icon"><use href="#i-hint"/></svg></span><span><strong>Hints are limited.</strong> A glowing path points toward the nearest key, or the exit.</span></li>
+              </ul>
+            </section>
+            <section class="help-panel help-panel--wide">
+              <h3>Hazards &amp; power-ups</h3>
+              <div class="help-cards">
+                <div class="help-card danger"><span class="help-ico"><svg class="icon"><use href="#i-bolt"/></svg></span><div><strong>Pulse traps</strong><small>Spike plates cycle between safe, warning and active. Amber means back off; red means pain.</small></div></div>
+                <div class="help-card danger"><span class="help-ico"><svg class="icon"><use href="#i-radar"/></svg></span><div><strong>Sentinels</strong><small>Patrolling drones sweep fixed routes. Time your crossing through their lane.</small></div></div>
+                <div class="help-card danger"><span class="help-ico"><svg class="icon"><use href="#i-bolt"/></svg></span><div><strong>Laser gates</strong><small>Beams telegraph, then fire across a corridor. Wait for the amber warning to fade.</small></div></div>
+                <div class="help-card danger"><span class="help-ico"><svg class="icon"><use href="#i-grid"/></svg></span><div><strong>Collapsing floor</strong><small>Fragile plates fall away after you step off. They rebuild a few seconds later.</small></div></div>
+                <div class="help-card danger"><span class="help-ico"><svg class="icon"><use href="#i-ghost"/></svg></span><div><strong>Hunter drones</strong><small>Persistent pursuers that path toward you after a short grace period. Keep moving.</small></div></div>
+                <div class="help-card"><span class="help-ico cyan"><svg class="icon"><use href="#i-shield"/></svg></span><div><strong>Shield</strong><small>Blocks all damage for a short window. A visible bubble shows it is active.</small></div></div>
+                <div class="help-card"><span class="help-ico gold"><svg class="icon"><use href="#i-clock"/></svg></span><div><strong>Extra time</strong><small>Adds seconds to the countdown, up to a capped maximum.</small></div></div>
+                <div class="help-card"><span class="help-ico violet"><svg class="icon"><use href="#i-bolt"/></svg></span><div><strong>Speed boost</strong><small>Move faster for a few seconds without ever passing through walls.</small></div></div>
+                <div class="help-card"><span class="help-ico cyan"><svg class="icon"><use href="#i-radar"/></svg></span><div><strong>Trap detection</strong><small>Reveals nearby traps, their timing and sentinel patrol routes through walls.</small></div></div>
+              </div>
+              <p class="help-note">Stars: clear the sector, finish with 25% time remaining, and collect 75% of coins with at most 2 mistakes.</p>
+            </section>
+            <section class="help-panel help-panel--wide">
+              <h3>Flow, ghosts &amp; credits</h3>
+              <ul class="help-list">
+                <li><span class="help-ico gold"><svg class="icon"><use href="#i-flame"/></svg></span><span><strong>Build a flow chain.</strong> Pick up coins, keys, vaults and power-ups within 3 seconds of each other. Each link raises the multiplier; every fifth link pays a bonus.</span></li>
+                <li><span class="help-ico violet"><svg class="icon"><use href="#i-ghost"/></svg></span><span><strong>Race your ghost.</strong> Daily challenges replay your fastest ghost automatically. After a clear, choose <em>Race Ghost</em> to rematch the exact maze.</span></li>
+                <li><span class="help-ico cyan"><svg class="icon"><use href="#i-bolt"/></svg></span><span><strong>Chase close calls.</strong> Skim past an active trap or drone without taking the hit for bonus flow score.</span></li>
+                <li><span class="help-ico gold"><svg class="icon"><use href="#i-shop"/></svg></span><span><strong>Earn credits.</strong> Score, coins, stars and ghost wins pay credits. Spend them in the shop on board themes and movement trails.</span></li>
+                <li><span class="help-ico cyan"><svg class="icon"><use href="#i-link"/></svg></span><span><strong>Share a seed.</strong> The result screen can copy a link that recreates this exact maze for a friend.</span></li>
+              </ul>
+            </section>
+          </div>
+          <div class="modal-actions"><button class="btn btn--primary" data-action="close-help"><span>Understood</span></button></div>
+        </div>
+      </div>
+
+      <!-- Achievements -->
+      <div class="modal" id="modal-achievements" hidden>
+        <div class="modal-backdrop" data-close="achievements"></div>
+        <div class="modal-card modal-card--wide" role="dialog" aria-modal="true" aria-labelledby="ach-title">
+          <button class="modal-x" data-action="close-achievements" aria-label="Close achievements"><svg class="icon"><use href="#i-close"/></svg></button>
+          <p class="eyebrow">PERSONAL RECORDS</p>
+          <h2 id="ach-title">Achievements</h2>
+          <div class="profile-stats" id="profile-stats"></div>
+          <div class="achievement-list" id="achievement-list"></div>
+          <div class="modal-actions"><button class="btn btn--primary" data-action="close-achievements"><span>Close</span></button></div>
+        </div>
+      </div>
+
+      <!-- Cosmetics shop -->
+      <div class="modal" id="modal-shop" hidden>
+        <div class="modal-backdrop" data-close="shop"></div>
+        <div class="modal-card modal-card--wide" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+          <button class="modal-x" data-action="close-shop" aria-label="Close shop"><svg class="icon"><use href="#i-close"/></svg></button>
+          <p class="eyebrow">SPEND YOUR SIGNAL</p>
+          <h2 id="shop-title">Cosmetics Shop</h2>
+          <div class="shop-balance">
+            <span><svg class="icon"><use href="#i-shop"/></svg> CREDITS</span>
+            <strong id="shop-wallet">0</strong>
+            <small>Earned from score, coins, stars and ghost wins.</small>
+          </div>
+          <div class="shop-section">
+            <h3><svg class="icon"><use href="#i-grid"/></svg> Board themes</h3>
+            <div class="shop-grid" id="shop-themes"></div>
+          </div>
+          <div class="shop-section">
+            <h3><svg class="icon"><use href="#i-flame"/></svg> Movement trails</h3>
+            <div class="shop-grid" id="shop-trails"></div>
+          </div>
+          <div class="modal-actions modal-actions--between">
+            <button class="btn btn--ghost btn--sm" data-action="open-settings"><svg class="icon"><use href="#i-settings"/></svg><span>Settings</span></button>
+            <button class="btn btn--primary btn--sm" data-action="close-shop"><span>Done</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level complete -->
+      <div class="modal" id="modal-complete" hidden>
+        <div class="modal-backdrop"></div>
+        <div class="modal-card modal-card--complete" role="dialog" aria-modal="true" aria-labelledby="complete-title">
+          <div class="complete-rays" aria-hidden="true"></div>
+          <p class="eyebrow" id="complete-eyebrow">SECTOR CLEARED</p>
+          <h2 id="complete-title">Maze Escaped</h2>
+          <p class="complete-level" id="complete-level">Sector 01 — First Contact</p>
+          <p class="complete-seed" id="complete-seed"></p>
+          <div class="stars-display" id="complete-stars" aria-label="Star rating"></div>
+          <div class="complete-best" id="complete-best" hidden><svg class="icon"><use href="#i-trophy"/></svg><span>NEW PERSONAL BEST</span></div>
+          <div class="complete-score"><small>FINAL SCORE</small><strong id="complete-score">0</strong></div>
+          <div class="complete-grid">
+            <div class="score-breakdown" id="score-breakdown"></div>
+            <div class="run-stats" id="complete-stats"></div>
+          </div>
+          <div class="objective-result" id="complete-objective"></div>
+          <div class="earned-achievements" id="complete-achievements" hidden></div>
+          <div class="modal-actions modal-actions--complete" id="complete-actions">
+            <button class="btn btn--primary" data-action="next-level"><span>Next Sector</span><svg class="icon"><use href="#i-arrow-right"/></svg></button>
+            <button class="btn btn--ghost" data-action="race-ghost"><svg class="icon"><use href="#i-ghost"/></svg><span>Race Ghost</span></button>
+            <button class="btn btn--ghost" data-action="share-card"><svg class="icon"><use href="#i-share"/></svg><span>Save Card</span></button>
+            <button class="btn btn--ghost" data-action="copy-seed"><svg class="icon"><use href="#i-link"/></svg><span>Seed Link</span></button>
+            <button class="btn btn--ghost" data-action="replay"><svg class="icon"><use href="#i-restart"/></svg><span>Replay</span></button>
+            <button class="btn btn--ghost" data-action="open-levels"><svg class="icon"><use href="#i-grid"/></svg><span>Levels</span></button>
+            <button class="btn btn--ghost" data-action="menu"><svg class="icon"><use href="#i-home"/></svg><span>Menu</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game over -->
+      <div class="modal" id="modal-gameover" hidden>
+        <div class="modal-backdrop"></div>
+        <div class="modal-card modal-card--complete modal-card--failed" role="dialog" aria-modal="true" aria-labelledby="go-title">
+          <p class="eyebrow danger-text" id="go-eyebrow">SYSTEM FAILURE</p>
+          <h2 id="go-title">Run Terminated</h2>
+          <p class="complete-level" id="go-reason">The countdown reached zero.</p>
+          <div class="go-icon" id="go-icon"><svg class="icon"><use href="#i-clock"/></svg></div>
+          <div class="complete-score"><small>SCORE AT FAILURE</small><strong id="go-score">0</strong></div>
+          <div class="run-stats run-stats--wide" id="go-stats"></div>
+          <div class="modal-actions">
+            <button class="btn btn--primary" data-action="retry"><svg class="icon"><use href="#i-restart"/></svg><span>Try Again</span></button>
+            <button class="btn btn--ghost" data-action="open-levels"><svg class="icon"><use href="#i-grid"/></svg><span>Levels</span></button>
+            <button class="btn btn--ghost" data-action="menu"><svg class="icon"><use href="#i-home"/></svg><span>Menu</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Confirm -->
+      <div class="modal" id="modal-confirm" hidden>
+        <div class="modal-backdrop" data-close="confirm"></div>
+        <div class="modal-card modal-card--compact" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+          <p class="eyebrow danger-text">CONFIRM ACTION</p>
+          <h2 id="confirm-title">Are you sure?</h2>
+          <p class="modal-sub" id="confirm-message">This action cannot be undone.</p>
+          <div class="modal-actions">
+            <button class="btn btn--danger" id="confirm-yes"><span>Confirm</span></button>
+            <button class="btn btn--ghost" data-close="confirm"><span>Cancel</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toasts" id="toast-root" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="src/js/main.js"></script>
+</body>
+</html>
